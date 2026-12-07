@@ -184,6 +184,7 @@ async function Step(cn, tn, sn) {
     hideNext() { bb.right.replaceChildren(); },
     tryAgain(fn) { bb.right.replaceChildren(btn('Try again', { icon: 'replay', onclick: fn })); },
     advance,
+    button(label, fn, ic = 'arrow_forward') { bb.right.replaceChildren(btn(label, { icon: ic, onclick: fn })); },
     onLeave(fn) { cleanup.push(fn); },
   };
   if (i > 0) bb.left.append(btn('Back', { kind: 'secondary', iconLeft: 'arrow_back', onclick: () => go(`c/${cn}/t/${tn}/${i}`) }));

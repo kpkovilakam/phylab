@@ -128,3 +128,12 @@ export function loop(ctx, fn) {
 }
 
 export const pill = (text, bg, color = '#fff') => h('span', { class: 'tag', style: { background: bg, color } }, text);
+
+// Soft decorative waves along the bottom of a screen (Ch6 style), full-bleed.
+export function waves() {
+  const w = h('div', { class: 'abs', style: { left: 'calc(-1 * var(--gx))', right: 'calc(-1 * var(--gx))', top: (609 - 70) + 'px', height: '140px', pointerEvents: 'none', overflow: 'hidden' } });
+  const svg = s('svg', { width: '100%', height: 140, viewBox: '0 0 1200 140', preserveAspectRatio: 'none' });
+  svg.append(s('path', { d: 'M0 50 C150 10 300 10 450 45 S750 90 900 40 S1100 10 1200 40 V140 H0 Z', fill: '#BFE6F7', opacity: .8 }),
+    s('path', { d: 'M0 80 C200 40 350 60 500 85 S800 110 950 70 S1120 50 1200 75 V140 H0 Z', fill: '#8FD3F4', opacity: .8 }));
+  w.append(svg); return w;
+}
