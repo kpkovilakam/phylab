@@ -99,12 +99,10 @@ img{display:block;-webkit-user-drag:none}
 .complete p{font-size:22px;line-height:28px;color:var(--s700);margin-top:8px}
 
 /* splash */
-.splash{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.splash .logo{width:200px;height:200px;animation:spin-in 1.2s ease-out;transition:transform 1.4s ease-in}
-.splash .logo.zoom{transform:scale(1.15) rotate(30deg)}
-.splash-tap{margin-top:40px;animation:fadein .4s 1.2s both}
-.splash .wm{font-size:28px;line-height:36px;margin-top:28px}
+.splash .wm{position:absolute;left:0;width:1194px;top:515px;text-align:center;font-size:28px;line-height:36px;letter-spacing:-.56px;color:var(--navy)}
 .splash .wm b{font-weight:600;color:var(--teal)}
+.splash-tap{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:640px;animation:fadein .4s .3s both}
+.splash.leaving{opacity:0;transition:opacity .4s ease-out}
 @keyframes spin-in{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 
 /* profile */
