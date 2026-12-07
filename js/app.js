@@ -1,15 +1,21 @@
 import { CHAPTERS } from './content/index.js';
-import { S, h, icon, btn, iconBtn } from './ui.js';
+import { S, h, s, icon, btn, iconBtn } from './ui.js';
+import { sound, splashChime } from './sound.js';
 
 const stage = document.getElementById('stage');
 
 /* ---------- fit the 1194×834 tablet frame to any screen ---------- */
+// The design is 1194×834. We scale it to fit, then stretch the stage to fill the
+// rest of the screen: bars and background go edge to edge, content stays centred.
 function fit() {
   const vw = window.innerWidth, vh = window.innerHeight;
   S.scale = Math.min(vw / 1194, vh / 834);
+  const W = vw / S.scale, H = vh / S.scale;
+  stage.style.width = W + 'px';
+  stage.style.height = H + 'px';
   stage.style.transform = `scale(${S.scale})`;
-  stage.style.left = (vw - 1194 * S.scale) / 2 + 'px';
-  stage.style.top = (vh - 834 * S.scale) / 2 + 'px';
+  stage.style.setProperty('--gx', (W - 1194) / 2 + 'px');
+  stage.style.setProperty('--gy', (H - 834) / 2 + 'px');
 }
 window.addEventListener('resize', fit);
 fit();
@@ -33,6 +39,7 @@ async function loadChapter(ch) {
 
 /* ---------- shell pieces ---------- */
 function screen(...kids) { return h('div', { class: 'screen' }, ...kids); }
+const col = (...kids) => h('div', { class: 'col' }, ...kids);
 
 function lessonNavbar(ch, topicTitle, pct) {
   return h('div', { class: 'navbar lesson' },
@@ -51,12 +58,41 @@ function bottomBar() {
 }
 
 /* ---------- screens ---------- */
+function logoSVG() {
+  const svg = s('svg', { viewBox: '0 0 400 400', width: 200, height: 200, class: 'logo' });
+  const orbits = [
+    { c: '#F4B942', rot: 0, dur: 2.4 },
+    { c: '#472878', rot: 60, dur: 3.1 },
+    { c: '#0197AF', rot: -60, dur: 2.7 },
+  ];
+  orbits.forEach(o => {
+    const g = s('g', { transform: `rotate(${o.rot} 200 200)` });
+    const d = 'M200 18 A 52 182 0 1 1 199.9 18 Z';
+    g.append(s('path', { d, fill: 'none', stroke: o.c, 'stroke-width': 24, opacity: 0.94 }));
+    const e = s('circle', { r: 13, fill: '#fff', stroke: o.c, 'stroke-width': 6 });
+    e.append(s('animateMotion', { dur: o.dur + 's', repeatCount: 'indefinite', path: d }));
+    g.append(e); svg.append(g);
+  });
+  svg.append(s('circle', { cx: 200, cy: 200, r: 24, fill: '#02153D' }));
+  return svg;
+}
+
 function Splash() {
-  stage.replaceChildren(screen(h('div', { class: 'screen splash' },
-    h('img', { src: 'assets/img/ui/logo.png', alt: '' }),
-    h('div', { class: 'wm' }, 'Phy', h('b', {}, 'Lab')))));
-  const tm = setTimeout(() => { sessionStorage.setItem('phylab.splash', '1'); go(''); }, 1600);
-  cleanup.push(() => { clearTimeout(tm); sessionStorage.setItem('phylab.splash', '1'); });
+  const tap = h('button', { class: 'btn btn-primary splash-tap' }, 'Tap to start', icon('arrow_forward'));
+  const logo = logoSVG();
+  const scr = screen(h('div', { class: 'screen splash' }, logo, h('div', { class: 'wm' }, 'Phy', h('b', {}, 'Lab')), tap));
+  stage.replaceChildren(scr);
+  let started = false;
+  const start = () => {
+    if (started) return; started = true;
+    splashChime();
+    logo.querySelectorAll('animateMotion').forEach(a => a.setAttribute('dur', (parseFloat(a.getAttribute('dur')) / 3) + 's'));
+    logo.classList.add('zoom'); tap.style.visibility = 'hidden';
+    const tm = setTimeout(() => { sessionStorage.setItem('phylab.splash', '1'); go(''); }, 1500);
+    cleanup.push(() => clearTimeout(tm));
+  };
+  scr.addEventListener('click', start);
+  cleanup.push(() => sessionStorage.setItem('phylab.splash', '1'));
 }
 
 function Home() {
@@ -77,10 +113,10 @@ function Home() {
     h('div', { class: 'navbar' },
       h('div', { class: 'wordmark' }, 'Phy', h('b', {}, 'Lab')),
       h('div', { class: 'right', style: { top: '11px' } }, h('button', { class: 'icon-btn', style: { width: '44px', height: '44px', boxShadow: 'none', borderWidth: '1.5px' }, onclick: () => go('profile'), 'aria-label': 'Profile' }, icon('person')))),
-    h('div', { class: 'abs', style: { left: '80px', top: '112px' } },
+    col(h('div', { class: 'abs', style: { left: '80px', top: '112px' } },
       h('div', { class: 'h-display' }, 'What will you explore today?'),
       h('div', { class: 'sub', style: { marginTop: '4px' } }, 'Pick a chapter and start where you like.')),
-    h('div', { class: 'abs', style: { left: 0, top: '70px', width: '1194px', height: '764px' } }, cards)));
+    h('div', { class: 'abs', style: { left: 0, top: '70px', width: '1194px', height: '764px' } }, cards))));
 }
 
 async function Topics(cn) {
@@ -100,10 +136,10 @@ async function Topics(cn) {
     h('div', { class: 'navbar' },
       h('div', { class: 'left' }, iconBtn('arrow_back', () => go(''), 'Back')),
       h('div', { class: 'crumb solo' }, h('div', { class: 'chap' }, h('span', { class: 'badge', style: { height: '24px', minWidth: '24px', borderRadius: '12px', fontSize: '14px' } }, ch.n), ch.title))),
-    h('div', { class: 'abs', style: { left: '80px', top: '112px' } },
+    col(h('div', { class: 'abs', style: { left: '80px', top: '112px' } },
       h('div', { class: 'h-display' }, 'Where do you want to start?'),
       h('div', { class: 'sub', style: { marginTop: '4px' } }, 'Pick any topic and dive in.')),
-    h('div', { class: 'abs', style: { left: 0, top: '70px', width: '1194px', height: '764px' } }, cards)));
+    h('div', { class: 'abs', style: { left: 0, top: '70px', width: '1194px', height: '764px' } }, cards))));
 }
 
 let cleanup = [];
@@ -170,19 +206,19 @@ function ChapterDone(cn) {
 
 function Profile() {
   const row = (label, val, extra) => h('div', { class: 'srow', style: extra }, label,
-    val === 'switch' ? h('span', { class: 'v' }, h('i', { class: 'switch' })) :
+    val === 'switch' ? h('button', { class: 'v', onclick: e => { sound.on = !sound.on; e.currentTarget.firstChild.classList.toggle('off', !sound.on); } }, h('i', { class: 'switch' + (sound.on ? '' : ' off') })) :
     val != null ? h('span', { class: 'v' }, val, icon('chevron_right', 24)) : null);
   stage.replaceChildren(screen(
     h('div', { class: 'navbar' },
       h('div', { class: 'left', style: { top: '11px' } }, iconBtn('arrow_back', () => go(''), 'Back')),
-      h('div', { class: 'abs', style: { left: '140px', top: '19px', fontSize: '24px', fontWeight: 600 } }, 'Profile')),
-    h('div', { class: 'pcard', style: { top: '110px', height: '140px', display: 'flex', alignItems: 'center', padding: '0 28px', gap: '24px' } },
+      h('div', { class: 'abs', style: { left: 'calc(var(--gx) + 140px)', top: '19px', fontSize: '24px', fontWeight: 600 } }, 'Profile')),
+    col(h('div', { class: 'pcard', style: { top: '110px', height: '140px', display: 'flex', alignItems: 'center', padding: '0 28px', gap: '24px' } },
       h('div', { style: { width: '84px', height: '84px', borderRadius: '50%', background: 'var(--tint)', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, icon('person', 48)),
       h('div', {}, h('div', { style: { fontSize: '28px', fontWeight: 600 } }, 'Hari'), h('div', { class: 'sub', style: { marginTop: '8px' } }, 'Class 9 · SCERT Kerala'))),
     h('div', { class: 'abs', style: { left: '80px', top: '282px', fontSize: '20px', fontWeight: 600 } }, 'Settings'),
     h('div', { class: 'pcard', style: { top: '318px' } },
       row('Language', 'English'), row('Sound effects', 'switch'), row('Text size', 'Medium'), row('About PhyLab', ''),
-      row('Log out', null, { color: 'var(--red)' }))));
+      row('Log out', null, { color: 'var(--red)' })))));
 }
 
 /* ---------- router ---------- */
