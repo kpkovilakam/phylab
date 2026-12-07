@@ -1,4 +1,6 @@
 // Small DOM helpers shared by the app shell and chapter content.
+import { sfx } from './sound.js';
+export { sfx };
 export const S = { scale: 1 };
 
 export function h(tag, attrs = {}, ...kids) {
@@ -107,15 +109,15 @@ export function quiz(def) {
         ctx.hideNext();
       };
       def.options.forEach((t, i) => {
-        const o = h('button', { class: 'opt' }, h('span', {}, `${letters[i]}. ${t}`), h('i', { class: 'ring' }));
+        const o = h('button', { class: 'opt', 'data-sfx': 'none' }, h('span', {}, `${letters[i]}. ${t}`), h('i', { class: 'ring' }));
         o.onclick = () => {
           opts.classList.add('locked');
           if (i === def.answer) {
-            o.classList.add('right');
+            o.classList.add('right'); sfx('right');
             fb.className = 'feedback good fade-in'; fb.textContent = def.right || 'Correct! Well done.';
             ctx.next();
           } else {
-            o.classList.add('wrong');
+            o.classList.add('wrong'); sfx('wrong');
             fb.className = 'feedback bad fade-in';
             fb.textContent = (def.why && def.why[i]) || 'Not quite. Try again!';
             ctx.tryAgain(reset);

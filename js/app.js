@@ -1,6 +1,6 @@
 import { CHAPTERS } from './content/index.js';
 import { S, h, s, icon, btn, iconBtn } from './ui.js';
-import { sound, splashChime } from './sound.js';
+import { sound, splashChime, sfx } from './sound.js';
 
 const stage = document.getElementById('stage');
 
@@ -175,6 +175,7 @@ async function Step(cn, tn, sn) {
 }
 
 function TopicDone(cn, tn) {
+  sfx('complete');
   const ch = chapterOf(cn);
   const title = ch.topics[tn - 1];
   const bb = bottomBar();
@@ -192,6 +193,7 @@ function TopicDone(cn, tn) {
 }
 
 function ChapterDone(cn) {
+  sfx('complete');
   const ch = chapterOf(cn);
   const bb = bottomBar();
   bb.left.append(btn('Back', { kind: 'secondary', iconLeft: 'arrow_back', onclick: () => go(`c/${cn}`) }));
@@ -236,5 +238,18 @@ async function route() {
   }
   go('');
 }
+// Soft tap sounds for every button and card, plus a throttled tick for sliders.
+stage.addEventListener('click', e => {
+  const b = e.target.closest('button, .card');
+  if (!b || b.dataset.sfx === 'none' || b.disabled) return;
+  sfx(b.classList.contains('btn-primary') ? 'next' : 'tap');
+}, true);
+let lastVal = {};
+stage.addEventListener('input', e => {
+  const r = e.target;
+  if (r.type !== 'range') return;
+  const step = (+r.max - +r.min) / 40, v = Math.round(+r.value / step);
+  if (lastVal[r] !== v) { lastVal[r] = v; sfx('tick'); }
+});
 window.addEventListener('hashchange', route);
 route();

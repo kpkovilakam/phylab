@@ -1,5 +1,5 @@
 // Chapter 1 · Refraction of Light
-import { h, s, at, btn, icon, quiz, draggable, inside, moveTo } from '../ui.js';
+import { h, s, at, btn, icon, quiz, draggable, inside, moveTo, sfx } from '../ui.js';
 
 const RAY_IN = '#8E44C9', RAY_OUT = '#0197AF', AMBER = '#F4A62A';
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -158,11 +158,11 @@ const arrangeMedia = {
     const wrong = chip => {
       msg.textContent = 'Not quite. Try again! Start with the lowest optical density.';
       msg.classList.remove('fade-in'); void msg.offsetWidth; msg.classList.add('fade-in');
-      chip.classList.add('shake'); setTimeout(() => chip.classList.remove('shake'), 400);
+      sfx('wrong'); chip.classList.add('shake'); setTimeout(() => chip.classList.remove('shake'), 400);
     };
     const place = (chip, name, home) => {
       if (name === ORDER[placed]) {
-        moveTo(chip, 750, rowY(placed)); chip.classList.add('placed'); placed++; msg.textContent = '';
+        moveTo(chip, 750, rowY(placed)); chip.classList.add('placed'); placed++; msg.textContent = ''; sfx(placed === 4 ? 'right' : 'drop');
         if (placed === 4) { msg.className = 'feedback good fade-in'; msg.textContent = 'Correct! Well done.'; ctx.next(); }
       } else { moveTo(chip, home.x, home.y); wrong(chip); }
     };
@@ -316,7 +316,7 @@ const fixTheRay = {
     const fb = h('div', { class: 'abs fade-in', style: { left: '150px', top: '578px', width: '900px' } });
     const opts = [];
     const pick = k => {
-      const right = k === 1;
+      const right = k === 1; sfx(right ? 'right' : 'wrong');
       opts[k].box.style.borderColor = right ? 'var(--green)' : 'var(--red)';
       opts[k].dot.style.background = right ? 'var(--green)' : 'var(--red)';
       opts.forEach(o => o.box.style.pointerEvents = 'none');
@@ -331,7 +331,7 @@ const fixTheRay = {
     };
     [['A', 150, 210, false], ['B', 556, 612, true]].forEach(([L, cx, bx, ok], k) => {
       const dot = at(h('div', { style: { borderRadius: '50%', background: 'var(--navy)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 500 } }, L), cx, 452, 40, 40);
-      const box = at(h('button', { style: { borderRadius: '16px', overflow: 'hidden', border: '4px solid transparent', padding: 0, lineHeight: 0, boxShadow: '0 4px 0 var(--s200)' }, onclick: () => pick(k) }, diamondDiagram(ok)), bx - 4, 344, 312, 256);
+      const box = at(h('button', { 'data-sfx': 'none', style: { borderRadius: '16px', overflow: 'hidden', border: '4px solid transparent', padding: 0, lineHeight: 0, boxShadow: '0 4px 0 var(--s200)' }, onclick: () => pick(k) }, diamondDiagram(ok)), bx - 4, 344, 312, 256);
       opts.push({ dot, box }); c.append(dot, box);
     });
     c.append(fb);
@@ -404,6 +404,7 @@ const matchTIR = {
     const box = (t, x, y, w, hh, fs) => at(h('button', { style: { background: '#fff', border: '2px solid var(--s400)', borderRadius: '24px', fontSize: fs + 'px', lineHeight: '24px', textAlign: 'left', padding: '0 22px', transition: 'border-color .15s, background .15s' } }, t), x, y, w, hh);
     const L = LEFT.map((t, k) => box(t, 140, LY[k], 368, 56, 18));
     const R = RIGHT.map((t, k) => box(t, 612, RY[k], 442, 84, 17));
+    R.forEach(r => r.dataset.sfx = 'none');
     const fb = h('div', { class: 'feedback', style: { top: '540px' } });
     c.append(...L, ...R, lines, fb);
     let sel = null, matched = 0;
@@ -416,14 +417,14 @@ const matchTIR = {
       if (sel == null) { fb.className = 'feedback bad fade-in'; fb.textContent = 'Tap a term on the left first.'; return; }
       const k = sel; sel = null;
       if (ANS[k] === j) {
-        style(L[k], 'ok'); style(el, 'ok'); L[k].disabled = el.disabled = true; matched++;
+        style(L[k], 'ok'); style(el, 'ok'); L[k].disabled = el.disabled = true; matched++; sfx('right');
         const y1 = LY[k] - 70 + 28, y2 = RY[j] - 70 + 42;
         ray(lines, 508, y1, 612, y2, '#02153D', 2, 1);
         fb.className = 'feedback good fade-in';
         fb.textContent = matched === 3 ? 'Correct! Well done.' : 'Nice! Keep going.';
         if (matched === 3) ctx.next();
       } else {
-        style(L[k], 'bad'); style(el, 'bad');
+        style(L[k], 'bad'); style(el, 'bad'); sfx('wrong');
         fb.className = 'feedback bad fade-in'; fb.textContent = 'Not quite. Try another match.';
         setTimeout(() => { if (!L[k].disabled) style(L[k], 'none'); if (!el.disabled) style(el, 'none'); }, 700);
       }
