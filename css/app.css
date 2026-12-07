@@ -137,3 +137,17 @@ img{display:block;-webkit-user-drag:none}
 .fade-in{animation:fadein .3s ease}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .toast{position:absolute;left:50%;top:100px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:999px;padding:10px 22px;font-size:16px;z-index:100;animation:fadein .2s}
+
+/* activity pieces (chapters 2–8) */
+.pick{background:var(--row);border-radius:24px;font-size:22px;font-weight:600;border:3px solid transparent;box-shadow:0 4px 0 var(--s200);transition:transform .06s}
+.pick:active{transform:translateY(2px)}
+.pick:disabled{cursor:default}
+.pick.right{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.pick.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red);animation:shake .35s}
+.mbox{border-radius:20px;font-size:20px;line-height:24px;font-weight:500;border:3px solid transparent;display:flex;align-items:center;justify-content:center;padding:0 16px;text-align:center;background:#fff;transition:box-shadow .15s,border-color .15s}
+.mbox.sel{border-color:var(--teal);box-shadow:0 0 0 5px rgba(1,151,175,.3)}
+.mbox.ok{border-color:var(--green)}
+.mbox.bad{border-color:var(--red);animation:shake .35s}
+.mbox:disabled{cursor:default}
+.btn-amber{height:72px;min-width:220px;justify-content:center;border-radius:999px;background:var(--amber);color:var(--navy);font-size:26px;font-weight:700;letter-spacing:.5px;box-shadow:0 5px 0 #C98F1A}
+.btn-amber:active{transform:translateY(3px);box-shadow:0 2px 0 #C98F1A}
