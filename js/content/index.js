@@ -7,5 +7,5 @@ export const CHAPTERS = [
   { n: 5, title: 'Buoyant Force', topics: ['Buoyant force', 'Archimedes’ principle', 'Principle of floatation'], load: () => import('./ch5.js') },
   { n: 6, title: 'Work and Energy', topics: ['Potential energy', 'Kinetic energy', 'Power'], load: () => import('./ch6.js') },
   { n: 7, title: 'Electric Current', topics: ['Conductors and insulators', 'Ohm’s law', 'Series and parallel'], load: () => import('./ch7.js') },
-  { n: 8, title: 'Sound', topics: ['Propagation of sound', 'Speed of sound', 'Echo'] },
+  { n: 8, title: 'Sound', topics: ['Propagation of sound', 'Speed of sound', 'Echo'], load: () => import('./ch8.js') },
 ];
